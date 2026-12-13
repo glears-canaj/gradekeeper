@@ -1,0 +1,44 @@
+<% content_for :title, "Add Grade - #{@enrollment.student.full_name} - #{@course.code} - Gradekeeper" %>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 mb-1">Add Grade</h1>
+    <p class="text-secondary mb-0">
+      <%= @enrollment.student.full_name %> &middot; <%= @course.code %> (<%= @course.semester_display %>)
+    </p>
+  </div>
+  <%= link_to "Back to Grades", course_enrollment_grades_path(@course, @enrollment), class: "btn btn-outline-secondary btn-sm" %>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <%= render "shared/form_errors", record: @grade %>
+
+    <% if @available_items.any? %>
+      <%= form_with model: [ @course, @enrollment, @grade ] do |form| %>
+        <div class="row g-3">
+          <div class="col-md-7">
+            <%= form.label :assessment_item_id, "Assessment Item", class: "form-label" %>
+            <%= form.select :assessment_item_id,
+                            @available_items.map { |i| [ "#{i.title} (#{(i.weight * 100).round(1)}%)", i.id ] },
+                            { selected: params[:assessment_item_id] || @grade.assessment_item_id, prompt: "Choose an assessment item..." },
+                            { required: true, class: "form-select" } %>
+          </div>
+
+          <div class="col-md-5">
+            <%= form.label :value, "Grade (0 to 120)", class: "form-label" %>
+            <%= form.number_field :value, required: true, min: 0, max: 120, step: 1, class: "form-control" %>
+            <div class="form-text">Whole number from 0 to 120.</div>
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+          <%= form.submit "Save Grade", class: "btn btn-primary" %>
+          <%= link_to "Cancel", course_enrollment_grades_path(@course, @enrollment), class: "btn btn-outline-secondary" %>
+        </div>
+      <% end %>
+    <% else %>
+      <p class="text-secondary mb-0">All assessment items for this course already have a grade for this student.</p>
+    <% end %>
+  </div>
+</div>

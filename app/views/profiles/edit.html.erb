@@ -1,0 +1,47 @@
+<% content_for :title, "Personal Info - Gradekeeper" %>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Personal Information</h1>
+  <%= link_to "Back to Dashboard", instructor_dashboard_path, class: "btn btn-outline-secondary btn-sm" %>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <%= render "shared/form_errors", record: @user %>
+
+    <%= form_with model: @user, url: profile_path, method: :patch do |form| %>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <%= form.label :name, class: "form-label" %>
+          <%= form.text_field :name, required: true, maxlength: 30, class: "form-control" %>
+        </div>
+
+        <div class="col-md-6">
+          <%= form.label :surname, class: "form-label" %>
+          <%= form.text_field :surname, required: true, maxlength: 30, class: "form-control" %>
+        </div>
+
+        <div class="col-12">
+          <%= form.label :email, class: "form-label" %>
+          <%= form.email_field :email, required: true, class: "form-control" %>
+        </div>
+
+        <div class="col-md-6">
+          <%= form.label :password, "New password (leave blank to keep current)", class: "form-label" %>
+          <%= form.password_field :password, autocomplete: "new-password", class: "form-control" %>
+          <div class="form-text">Min 8 characters, with at least one uppercase, one lowercase, and one digit.</div>
+        </div>
+
+        <div class="col-md-6">
+          <%= form.label :password_confirmation, "Confirm new password", class: "form-label" %>
+          <%= form.password_field :password_confirmation, autocomplete: "new-password", class: "form-control" %>
+        </div>
+      </div>
+
+      <div class="mt-4 d-flex gap-2">
+        <%= form.submit "Save Changes", class: "btn btn-primary" %>
+        <%= link_to "Cancel", instructor_dashboard_path, class: "btn btn-outline-secondary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

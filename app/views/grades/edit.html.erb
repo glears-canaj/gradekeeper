@@ -1,0 +1,38 @@
+<% content_for :title, "Edit Grade - #{@enrollment.student.full_name} - #{@course.code} - Gradekeeper" %>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 mb-1">Edit Grade: <%= @grade.assessment_item.title %></h1>
+    <p class="text-secondary mb-0">
+      <%= @enrollment.student.full_name %> &middot; <%= @course.code %> (<%= @course.semester_display %>)
+    </p>
+  </div>
+  <%= link_to "Back to Grades", course_enrollment_grades_path(@course, @enrollment), class: "btn btn-outline-secondary btn-sm" %>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <%= render "shared/form_errors", record: @grade %>
+
+    <%= form_with model: [ @course, @enrollment, @grade ] do |form| %>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Assessment Item</label>
+          <input type="text" class="form-control" disabled
+                 value="<%= @grade.assessment_item.title %> (<%= (@grade.assessment_item.weight * 100).round(1) %>%)">
+        </div>
+
+        <div class="col-md-6">
+          <%= form.label :value, "Grade (0 to 120)", class: "form-label" %>
+          <%= form.number_field :value, required: true, min: 0, max: 120, step: 1, class: "form-control" %>
+          <div class="form-text">Whole number from 0 to 120.</div>
+        </div>
+      </div>
+
+      <div class="mt-4 d-flex gap-2">
+        <%= form.submit "Update Grade", class: "btn btn-primary" %>
+        <%= link_to "Cancel", course_enrollment_grades_path(@course, @enrollment), class: "btn btn-outline-secondary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

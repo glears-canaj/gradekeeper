@@ -1,0 +1,80 @@
+<% content_for :title, "#{@course.code} - Gradekeeper" %>
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1"><%= @course.code %> — <%= @course.name %></h1>
+    <p class="text-secondary mb-0">Semester: <%= @course.semester_display %></p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <%= link_to "Enrolled Students (#{@course.enrollments.count})", course_enrollments_path(@course), class: "btn btn-primary btn-sm" %>
+    <%= link_to "Edit Course", edit_course_path(@course), class: "btn btn-outline-primary btn-sm" %>
+    <%= button_to "Delete Course", course_path(@course), method: :delete,
+                  form_class: "d-inline",
+                  class: "btn btn-outline-danger btn-sm",
+                  data: { turbo_confirm: "Delete course #{@course.code}? This will also remove all its enrollments, assessment items, and grades." } %>
+    <%= link_to "All My Courses", courses_path, class: "btn btn-outline-secondary btn-sm" %>
+  </div>
+</div>
+
+<% if @course.catalog_data.present? %>
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-white">
+      <h2 class="h6 mb-0">Catalog Data</h2>
+    </div>
+    <div class="card-body">
+      <p class="mb-0"><%= @course.catalog_data %></p>
+    </div>
+  </div>
+<% end %>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <div class="d-flex align-items-center gap-2">
+    <h2 class="h5 mb-0">Assessment Items</h2>
+    <span class="badge <%= @course.weights_complete? ? 'text-bg-success' : 'text-bg-warning' %>">
+      Total: <%= @course.total_weight_percentage %>%
+    </span>
+  </div>
+  <%= link_to "Add Assessment Item", new_course_assessment_item_path(@course), class: "btn btn-primary btn-sm" %>
+</div>
+
+<% unless @course.weights_complete? %>
+  <div class="alert alert-warning py-2 small" role="alert">
+    Assessment weights currently total <%= @course.total_weight_percentage %>% (expected 100%).
+    Overall grades for this course will be marked provisional until weights reach 100%.
+  </div>
+<% end %>
+
+<% if @assessment_items.any? %>
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Title</th>
+            <th>Weight</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @assessment_items.each do |item| %>
+            <tr>
+              <td class="fw-medium"><%= item.title %></td>
+              <td><%= format("%.2f", item.weight) %> (<%= (item.weight * 100).round(1) %>%)</td>
+              <td class="text-end">
+                <div class="d-inline-flex gap-1">
+                  <%= link_to "Edit", edit_course_assessment_item_path(@course, item), class: "btn btn-sm btn-outline-primary" %>
+                  <%= button_to "Delete", course_assessment_item_path(@course, item), method: :delete,
+                                form_class: "d-inline",
+                                class: "btn btn-sm btn-outline-danger",
+                                data: { turbo_confirm: "Delete assessment item '#{item.title}'? Any grades recorded for it will also be deleted." } %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% else %>
+  <div class="alert alert-info">No assessment items defined yet.</div>
+<% end %>

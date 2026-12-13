@@ -1,0 +1,46 @@
+<% content_for :title, "#{@student.full_name} - Gradekeeper" %>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 mb-1"><%= @student.full_name %></h1>
+    <p class="text-secondary mb-0"><%= @student.email %></p>
+  </div>
+  <div class="d-flex gap-2">
+    <%= link_to "Edit", edit_student_path(@student), class: "btn btn-primary btn-sm" %>
+    <%= button_to "Delete", student_path(@student), method: :delete,
+                  form_class: "d-inline",
+                  class: "btn btn-outline-danger btn-sm",
+                  data: { turbo_confirm: "Delete student #{@student.full_name}? This will also remove all their enrollments and grades." } %>
+    <%= link_to "All Students", students_path, class: "btn btn-outline-secondary btn-sm" %>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white">
+    <h2 class="h6 mb-0">Enrolled Courses (<%= @enrollments.size %>)</h2>
+  </div>
+  <% if @enrollments.any? %>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Code</th>
+            <th>Course Name</th>
+            <th>Semester</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @enrollments.each do |enrollment| %>
+            <tr>
+              <td class="fw-semibold"><%= enrollment.course.code %></td>
+              <td><%= enrollment.course.name %></td>
+              <td><%= enrollment.course.semester_display %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="card-body text-secondary small">Not enrolled in any courses yet.</div>
+  <% end %>
+</div>

@@ -1,0 +1,89 @@
+<% content_for :title, "Grades - #{@enrollment.student.full_name} - #{@course.code} - Gradekeeper" %>
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">Grades: <%= @enrollment.student.full_name %></h1>
+    <p class="text-secondary mb-0">
+      <%= @course.code %> — <%= @course.name %> (<%= @course.semester_display %>)
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <% if @ungraded_items.any? %>
+      <%= link_to "Add Grade", new_course_enrollment_grade_path(@course, @enrollment), class: "btn btn-primary btn-sm" %>
+    <% end %>
+    <%= link_to "Back to Roster", course_enrollments_path(@course), class: "btn btn-outline-secondary btn-sm" %>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+      <span class="text-secondary small d-block">Overall Grade</span>
+      <span class="h4 mb-0"><%= @summary.display %></span>
+    </div>
+    <div class="text-secondary small">
+      Graded items: <%= @summary.graded_count %> / <%= @summary.item_count %>
+      &middot;
+      Course weights defined: <%= @course.total_weight_percentage %>%
+    </div>
+  </div>
+</div>
+
+<% if @grades.any? %>
+  <div class="card shadow-sm mb-4">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Assessment Item</th>
+            <th>Weight</th>
+            <th>Grade</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @grades.each do |grade| %>
+            <tr>
+              <td class="fw-medium"><%= grade.assessment_item.title %></td>
+              <td><%= (grade.assessment_item.weight * 100).round(1) %>%</td>
+              <td class="fw-semibold"><%= grade.value %></td>
+              <td class="text-end">
+                <div class="d-inline-flex gap-1">
+                  <%= link_to "Edit",
+                              edit_course_enrollment_grade_path(@course, @enrollment, grade),
+                              class: "btn btn-sm btn-outline-primary" %>
+                  <%= button_to "Delete",
+                                course_enrollment_grade_path(@course, @enrollment, grade),
+                                method: :delete,
+                                form_class: "d-inline",
+                                class: "btn btn-sm btn-outline-danger",
+                                data: { turbo_confirm: "Delete grade for '#{grade.assessment_item.title}'?" } %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% else %>
+  <div class="alert alert-info">No grades recorded for this student in <%= @course.code %> yet.</div>
+<% end %>
+
+<% if @ungraded_items.any? %>
+  <div class="card shadow-sm">
+    <div class="card-header bg-white">
+      <h2 class="h6 mb-0">Not Yet Graded (<%= @ungraded_items.size %>)</h2>
+    </div>
+    <ul class="list-group list-group-flush">
+      <% @ungraded_items.each do |item| %>
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span><%= item.title %> (<%= (item.weight * 100).round(1) %>%)</span>
+          <%= link_to "Record Grade",
+                      new_course_enrollment_grade_path(@course, @enrollment, assessment_item_id: item.id),
+                      class: "btn btn-sm btn-outline-primary" %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

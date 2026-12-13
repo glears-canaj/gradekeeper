@@ -1,0 +1,37 @@
+<%= render "shared/form_errors", record: course %>
+
+<%= form_with model: course do |form| %>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <%= form.label :code, class: "form-label" %>
+      <%= form.text_field :code, required: true, minlength: 5, maxlength: 6, class: "form-control" %>
+      <div class="form-text">5 or 6 characters, unique across all courses (e.g. CS403).</div>
+    </div>
+
+    <div class="col-md-8">
+      <%= form.label :name, class: "form-label" %>
+      <%= form.text_field :name, required: true, maxlength: 50, class: "form-control" %>
+    </div>
+
+    <div class="col-md-4">
+      <%= form.label :semester_term, "Term", class: "form-label" %>
+      <%= form.select :semester_term, Semester::TERMS, {}, class: "form-select" %>
+    </div>
+
+    <div class="col-md-4">
+      <%= form.label :semester_year, "Year", class: "form-label" %>
+      <%= form.number_field :semester_year, required: true, min: 1900, max: 2100, class: "form-control" %>
+    </div>
+
+    <div class="col-12">
+      <%= form.label :catalog_data, "Catalog data (optional)", class: "form-label" %>
+      <%= form.text_area :catalog_data, rows: 4, maxlength: 500, class: "form-control" %>
+      <div class="form-text">Optional course description, up to 500 characters.</div>
+    </div>
+  </div>
+
+  <div class="mt-4 d-flex gap-2">
+    <%= form.submit submit_label, class: "btn btn-primary" %>
+    <%= link_to "Cancel", cancel_path, class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>

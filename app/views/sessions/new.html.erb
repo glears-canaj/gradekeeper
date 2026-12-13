@@ -1,0 +1,33 @@
+<% content_for :title, "Log in - Gradekeeper" %>
+
+<div class="row justify-content-center mt-4">
+  <div class="col-md-5 col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-3">Log in</h1>
+
+        <%= form_with url: session_path, method: :post do |form| %>
+          <div class="mb-3">
+            <%= form.label :email, "Email", class: "form-label" %>
+            <%= form.email_field :email, required: true, autofocus: true,
+                                 autocomplete: "username",
+                                 value: params[:email],
+                                 class: "form-control" %>
+          </div>
+
+          <div class="mb-3">
+            <%= form.label :password, "Password", class: "form-label" %>
+            <%= form.password_field :password, required: true,
+                                    autocomplete: "current-password",
+                                    maxlength: 72,
+                                    class: "form-control" %>
+          </div>
+
+          <div class="d-grid">
+            <%= form.submit "Log in", class: "btn btn-primary" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

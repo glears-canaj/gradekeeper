@@ -1,0 +1,24 @@
+<%= render "shared/form_errors", record: assessment_item %>
+
+<%= form_with model: [ course, assessment_item ] do |form| %>
+  <div class="row g-3">
+    <div class="col-md-7">
+      <%= form.label :title, class: "form-label" %>
+      <%= form.text_field :title, required: true, maxlength: 30, class: "form-control" %>
+      <div class="form-text">Unique within this course, up to 30 characters (e.g. Midterm, Final Exam).</div>
+    </div>
+
+    <div class="col-md-5">
+      <%= form.label :weight, class: "form-label" %>
+      <%= form.number_field :weight, required: true, min: 0, max: 1, step: 0.01, class: "form-control" %>
+      <div class="form-text">
+        Decimal between 0 and 1 (e.g. 0.25 for 25%). Current course total: <%= course.total_weight_percentage %>%.
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-4 d-flex gap-2">
+    <%= form.submit submit_label, class: "btn btn-primary" %>
+    <%= link_to "Cancel", course_path(course), class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>

@@ -1,0 +1,47 @@
+<% content_for :title, "Student Home - Gradekeeper" %>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">My Courses</h1>
+    <p class="text-secondary mb-0">Welcome, <%= current_user.full_name %>. Select a course to view your individual grades.</p>
+  </div>
+  <%= link_to "Welcome Page", welcome_path, class: "btn btn-outline-secondary btn-sm" %>
+</div>
+
+<% if @enrollments.any? %>
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Code</th>
+            <th>Course Name</th>
+            <th>Semester</th>
+            <th>Instructor</th>
+            <th>Overall Grade</th>
+            <th class="text-end">Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @enrollments.each do |enrollment| %>
+            <% summary = GradeCalculator.for(enrollment) %>
+            <tr>
+              <td class="fw-semibold">
+                <%= link_to enrollment.course.code, student_course_path(enrollment.course), class: "text-decoration-none" %>
+              </td>
+              <td><%= enrollment.course.name %></td>
+              <td><%= enrollment.course.semester_display %></td>
+              <td><%= enrollment.course.instructor.full_name %></td>
+              <td><%= summary.display %></td>
+              <td class="text-end">
+                <%= link_to "View Grades", student_course_path(enrollment.course), class: "btn btn-sm btn-outline-primary" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% else %>
+  <div class="alert alert-info">You are not enrolled in any courses yet.</div>
+<% end %>

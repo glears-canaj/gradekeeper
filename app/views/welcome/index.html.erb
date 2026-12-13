@@ -1,0 +1,137 @@
+<% content_for :title, "Welcome - Gradekeeper" %>
+
+<div data-controller="semester-filter course-statistics">
+  <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-3">
+    <div>
+      <h1 class="h3 mb-1">Courses Offered (Last Five Semesters)</h1>
+      <p class="text-secondary mb-0">
+        Public overview of recent courses, enrollment counts, and grade statistics.
+      </p>
+    </div>
+
+    <% if @courses.any? %>
+      <div class="d-flex align-items-center gap-2">
+        <label for="semester-select" class="form-label mb-0 small text-secondary text-nowrap">
+          Filter by semester:
+        </label>
+        <select id="semester-select"
+                class="form-select form-select-sm"
+                style="min-width: 170px;"
+                data-semester-filter-target="select"
+                data-action="change->semester-filter#filter">
+          <option value="">All Semesters</option>
+          <% @recent_semesters.each do |semester| %>
+            <option value="<%= semester.code %>"><%= semester.display %></option>
+          <% end %>
+        </select>
+      </div>
+    <% end %>
+  </div>
+
+  <% if @courses.any? %>
+    <p class="small text-secondary mb-2" data-semester-filter-target="count">
+      Showing <%= @courses.size %> of <%= @courses.size %> courses
+    </p>
+
+    <div class="card shadow-sm">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Code</th>
+              <th>Course Name</th>
+              <th>Semester</th>
+              <th>Instructor</th>
+              <th class="text-center">Enrolled Students</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @courses.each do |course| %>
+              <tr data-semester-filter-target="row" data-semester="<%= course.semester %>">
+                <td class="fw-semibold"><%= course.code %></td>
+                <td><%= course.name %></td>
+                <td><%= course.semester_display %></td>
+                <td><%= course.instructor.full_name %></td>
+                <td class="text-center"><%= course.enrollments.size %></td>
+                <td class="text-end">
+                  <div class="d-inline-flex gap-1">
+                    <%= link_to "Class Roster",
+                                course_enrollments_path(course),
+                                class: "btn btn-sm btn-outline-primary" %>
+                    <%= link_to "Statistics",
+                                course_statistics_path(course),
+                                class: "btn btn-sm btn-outline-secondary",
+                                data: {
+                                  action: "click->course-statistics#open",
+                                  url: course_statistics_path(course)
+                                } %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% else %>
+    <div class="alert alert-info">No courses have been offered in the last five semesters.</div>
+  <% end %>
+
+  <div class="modal fade" tabindex="-1" aria-hidden="true" data-course-statistics-target="modal">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title h5 mb-0" data-course-statistics-target="title">Course Statistics</h2>
+            <p class="text-secondary small mb-0" data-course-statistics-target="subtitle"></p>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="text-center py-3 text-secondary" data-course-statistics-target="loading">
+            Loading statistics...
+          </div>
+
+          <div class="alert alert-danger d-none mb-0" role="alert" data-course-statistics-target="error"></div>
+
+          <div class="alert alert-info d-none mb-0" data-course-statistics-target="empty">
+            No grades have been recorded for this course yet.
+          </div>
+
+          <div class="d-none" data-course-statistics-target="stats">
+            <table class="table table-sm mb-0">
+              <tbody>
+                <tr>
+                  <th class="text-secondary fw-normal">Recorded Grades (Count)</th>
+                  <td class="text-end fw-semibold" data-course-statistics-target="count"></td>
+                </tr>
+                <tr>
+                  <th class="text-secondary fw-normal">Minimum</th>
+                  <td class="text-end fw-semibold" data-course-statistics-target="min"></td>
+                </tr>
+                <tr>
+                  <th class="text-secondary fw-normal">Maximum</th>
+                  <td class="text-end fw-semibold" data-course-statistics-target="max"></td>
+                </tr>
+                <tr>
+                  <th class="text-secondary fw-normal">Mean</th>
+                  <td class="text-end fw-semibold" data-course-statistics-target="mean"></td>
+                </tr>
+                <tr>
+                  <th class="text-secondary fw-normal">Standard Deviation (Population)</th>
+                  <td class="text-end fw-semibold" data-course-statistics-target="stdDev"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

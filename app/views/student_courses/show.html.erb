@@ -1,0 +1,68 @@
+<% content_for :title, "#{@course.code} Grades - Gradekeeper" %>
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1"><%= @course.code %> — <%= @course.name %></h1>
+    <p class="text-secondary mb-0">
+      <%= @course.semester_display %> &middot; Instructor: <%= @course.instructor.full_name %>
+    </p>
+  </div>
+  <%= link_to "Back to My Courses", student_dashboard_path, class: "btn btn-outline-secondary btn-sm" %>
+</div>
+
+<% if @course.catalog_data.present? %>
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-white">
+      <h2 class="h6 mb-0">Catalog Data</h2>
+    </div>
+    <div class="card-body">
+      <p class="mb-0"><%= @course.catalog_data %></p>
+    </div>
+  </div>
+<% end %>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+      <span class="text-secondary small d-block">Overall Grade</span>
+      <span class="h4 mb-0"><%= @summary.display %></span>
+    </div>
+    <div class="text-secondary small">
+      Graded items: <%= @summary.graded_count %> / <%= @summary.item_count %>
+    </div>
+  </div>
+</div>
+
+<% if @assessment_items.any? %>
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Assessment Item</th>
+            <th>Weight</th>
+            <th>Grade</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @assessment_items.each do |item| %>
+            <% grade = @grades_by_item_id[item.id] %>
+            <tr>
+              <td class="fw-medium"><%= item.title %></td>
+              <td><%= (item.weight * 100).round(1) %>%</td>
+              <td>
+                <% if grade %>
+                  <span class="fw-semibold"><%= grade.value %></span>
+                <% else %>
+                  <span class="text-secondary">Not graded yet</span>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% else %>
+  <div class="alert alert-info">No assessment items have been defined for this course yet.</div>
+<% end %>

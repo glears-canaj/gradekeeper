@@ -1,0 +1,56 @@
+<% content_for :title, "Instructor Home - Gradekeeper" %>
+
+<div class="mb-4">
+  <h1 class="h3 mb-1">Instructor Dashboard</h1>
+  <p class="text-secondary mb-0">Welcome back, <%= current_user.full_name %>.</p>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6 col-lg-3">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body d-flex flex-column">
+        <h2 class="h5 card-title">Personal Info</h2>
+        <p class="card-text text-secondary small flex-grow-1">
+          Update your name, surname, email, or password.
+        </p>
+        <%= link_to "Edit Personal Info", edit_profile_path, class: "btn btn-outline-primary btn-sm" %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 col-lg-3">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body d-flex flex-column">
+        <h2 class="h5 card-title">Courses (<%= @course_count %>)</h2>
+        <p class="card-text text-secondary small flex-grow-1">
+          Manage your courses, assessment items, rosters, and grades.
+        </p>
+        <%= link_to "Manage Courses", courses_path, class: "btn btn-outline-primary btn-sm" %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 col-lg-3">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body d-flex flex-column">
+        <h2 class="h5 card-title">Students (<%= @student_count %>)</h2>
+        <p class="card-text text-secondary small flex-grow-1">
+          View, create, edit, or delete student accounts.
+        </p>
+        <%= link_to "Manage Students", students_path, class: "btn btn-outline-primary btn-sm" %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 col-lg-3">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body d-flex flex-column">
+        <h2 class="h5 card-title">Welcome Page</h2>
+        <p class="card-text text-secondary small flex-grow-1">
+          Return to the public listing of recent courses.
+        </p>
+        <%= link_to "View Welcome Page", welcome_path, class: "btn btn-outline-primary btn-sm" %>
+      </div>
+    </div>
+  </div>
+</div>

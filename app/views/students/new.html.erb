@@ -1,0 +1,12 @@
+<% content_for :title, "New Student - Gradekeeper" %>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">New Student</h1>
+  <%= link_to "Back to Students", students_path, class: "btn btn-outline-secondary btn-sm" %>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <%= render "form", student: @student, url: students_path, submit_label: "Create Student", cancel_path: students_path %>
+  </div>
+</div>
